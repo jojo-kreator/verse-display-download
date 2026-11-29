@@ -4,115 +4,349 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verse Display - The Covenant Nation</title>
-<meta name="description" content="Say a Bible verse and it appears on the church screen. Free download for Windows and Mac.">
+<meta name="description" content="Say a Bible verse and it appears on the church screen. Free download for Windows and Mac, made for The Covenant Nation.">
+<meta property="og:title" content="Verse Display - The Covenant Nation">
+<meta property="og:description" content="Say a Bible verse and it appears on the church screen.">
+<meta property="og:image" content="img/live.jpg">
 <link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
-    --black:#0a0a0a; --ink:#111111; --card:#171310; --line:#3a2a18;
-    --orange:#e5651f; --amber:#ea9a27; --gold:#f5cb42; --cream:#fbf1d8; --mut:#c9b99a;
+    --bg:#0d0a07; --bg2:#14100b; --panel:#1a150f; --line:#2d2418; --line2:#43331f;
+    --orange:#e8651c; --gold:#f5c93f; --cream:#f7ecd3; --mut:#b9a98c; --dim:#8c7e66; --ok:#4cc38a;
+    --sans:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
   }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin:0; background:var(--black); color:var(--cream); font:17px/1.6 system-ui,"Segoe UI",Roboto,Arial,sans-serif; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:80px; }
+  body { margin:0; background:var(--bg); color:var(--cream); font:400 17px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+  img { max-width:100%; display:block; }
+  a { color:var(--gold); }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 24px; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:3px; border-radius:6px; }
 
-  .hero { text-align:center; padding: 44px 0 40px;
-    background: radial-gradient(60% 55% at 50% 22%, rgba(229,101,31,.35), rgba(229,101,31,0) 70%), var(--black);
-    border-bottom: 3px solid var(--orange); }
-  .hero img.logo { width: min(340px, 72vw); height: auto; filter: drop-shadow(0 10px 30px rgba(229,101,31,.35)); }
-  .eyebrow { letter-spacing:.28em; text-transform:uppercase; font-size:13px; color:var(--amber); margin: 14px 0 0; font-weight:600; }
-  h1 { font-family: Georgia,"Times New Roman",serif; font-size: clamp(38px,7vw,60px); line-height:1.1; margin: 8px 0 12px; color: var(--gold); }
-  .hero p.lead { color: var(--cream); max-width: 560px; margin: 0 auto 24px; font-size: 19px; opacity:.92; }
-  .hero a.jump { display:inline-block; background:var(--gold); color:#1a1100; font-weight:700; text-decoration:none; padding:13px 28px; border-radius:999px; }
-  .hero a.jump:hover { background:#ffd957; }
+  /* nav */
+  .nav { position:sticky; top:0; z-index:30; background:rgba(13,10,7,.88); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+  .nav .wrap { display:flex; align-items:center; gap:30px; height:66px; }
+  .brand { display:flex; align-items:center; gap:12px; color:var(--cream); text-decoration:none; line-height:1.1; }
+  .brand img { width:36px; height:36px; object-fit:contain; }
+  .brand b { font-size:18px; font-weight:800; letter-spacing:-.01em; display:block; }
+  .brand small { color:var(--dim); font-size:12.5px; }
+  .links { display:flex; gap:26px; margin-left:10px; }
+  .links a { color:var(--mut); text-decoration:none; font-size:15.5px; }
+  .links a:hover { color:var(--cream); }
+  .nav .go { margin-left:auto; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none; font:800 16px var(--sans); border-radius:999px; padding:13px 26px; background:var(--gold); color:#1b1200; border:0; cursor:pointer; transition:background .15s, transform .15s; }
+  .btn:hover { background:#ffd964; transform:translateY(-1px); }
+  .btn.sm { padding:9px 20px; font-size:15px; }
+  .btn.line { background:transparent; color:var(--cream); border:1.5px solid var(--line2); font-weight:600; }
+  .btn.line:hover { background:rgba(255,255,255,.05); border-color:var(--gold); }
+  .btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 
-  h2.sec { font-family: Georgia,serif; font-size: 28px; color: var(--gold); margin: 52px 0 14px; display:flex; align-items:center; gap:12px; }
-  h2.sec::after { content:""; flex:1; height:2px; background: linear-gradient(90deg, var(--orange), transparent); }
+  /* hero */
+  .hero { padding:52px 0 0; position:relative; overflow:hidden; }
+  .hero h1 { font:800 clamp(40px,6vw,70px)/1 var(--sans); letter-spacing:-.035em; margin:0; max-width:1000px; }
+  .hero h1 span { color:var(--mut); font-weight:600; }
+  .hero .lead { max-width:600px; color:var(--mut); font-size:clamp(17px,2vw,20px); margin:20px 0 26px; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .note { color:var(--dim); font-size:14.5px; margin:18px 0 0; }
 
-  .dl { display:grid; grid-template-columns: repeat(auto-fit,minmax(270px,1fr)); gap:18px; margin-top: 8px; }
-  .card { background: linear-gradient(180deg,#1d1610,var(--card)); border:1px solid var(--line); border-radius:18px; padding:24px; }
-  .card.pick { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 10px 40px rgba(234,154,39,.18); }
-  .card h3 { margin:0 0 4px; font-size:22px; color:var(--cream); }
-  .card .s { color:var(--mut); font-size:14.5px; min-height:46px; margin-bottom:14px; }
-  a.btn { display:block; text-align:center; text-decoration:none; background: var(--gold); color:#1a1100; font-weight:700; padding:14px 16px; border-radius:12px; }
-  a.btn:hover { background:#ffd957; }
-  a.btn.alt { background: transparent; color: var(--gold); border:1.5px solid var(--amber); margin-top:10px; }
-  a.btn.alt:hover { background: rgba(245,203,66,.1); }
-  a.btn:focus-visible, summary:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  /* the stage: a small copy of the church screen that plays through a sermon */
+  .stagewrap { position:relative; margin-top:40px; padding-bottom:70px; }
+  .stagewrap::before { content:""; position:absolute; left:8%; right:8%; top:30%; bottom:0; background:radial-gradient(closest-side, rgba(232,101,28,.38), transparent); filter:blur(46px); }
+  .stage { position:relative; aspect-ratio:16/9; border-radius:14px; background:#000; border:1px solid var(--line2); box-shadow:0 30px 80px rgba(0,0,0,.6); overflow:hidden; container-type:inline-size; }
+  .wall { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:7% 9% 14%; text-align:center; font-family:var(--serif); opacity:0; transition:opacity .5s; }
+  .wall.on { opacity:1; }
+  .wall p { margin:0; font-size:clamp(15px,3.6cqw,44px); line-height:1.25; font-weight:500; text-wrap:balance; }
+  .wall cite { font-style:normal; margin-top:3.2cqw; font-size:clamp(11px,2cqw,24px); letter-spacing:.05em; color:var(--gold); }
+  .listen { position:absolute; left:2.6cqw; right:2.6cqw; bottom:2.6cqw; display:flex; align-items:center; gap:1.6cqw; background:rgba(26,21,15,.92); border:1px solid var(--line2); border-radius:12px; padding:1.1cqw 1.8cqw; min-height:4.6cqw; backdrop-filter:blur(6px); }
+  .bars { display:flex; align-items:center; gap:3px; height:20px; flex:none; }
+  .bars i { display:block; width:3px; height:4px; border-radius:2px; background:var(--ok); animation:bar 1s ease-in-out infinite; }
+  .bars i:nth-child(2) { animation-delay:.15s; } .bars i:nth-child(3) { animation-delay:.3s; } .bars i:nth-child(4) { animation-delay:.45s; } .bars i:nth-child(5) { animation-delay:.6s; }
+  @keyframes bar { 50% { height:18px; } }
+  .heard { flex:1; min-width:0; font-size:clamp(11px,1.75cqw,19px); color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .heard::after { content:""; display:inline-block; width:2px; height:1em; background:var(--gold); margin-left:3px; vertical-align:-.12em; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .found { flex:none; display:flex; align-items:center; gap:.9cqw; font-size:clamp(10px,1.6cqw,17px); font-weight:600; background:#17301f; color:#bff3d8; border:1px solid #2f7d5c; border-radius:999px; padding:.35cqw 1.4cqw; opacity:0; transform:scale(.92); transition:opacity .25s, transform .25s; white-space:nowrap; }
+  .found.on { opacity:1; transform:none; }
+  .tag-live { position:absolute; top:2.2cqw; right:2.2cqw; font-size:clamp(9px,1.4cqw,14px); font-weight:800; letter-spacing:.06em; color:#fff; background:#d63b3b; border-radius:5px; padding:.2cqw 1cqw; opacity:0; transition:opacity .3s; }
+  .tag-live.on { opacity:1; }
+  .stagecap { position:relative; color:var(--dim); font-size:14px; margin:14px 2px 0; }
 
-  .note { border-left:4px solid var(--orange); background:#1a130d; border-radius:10px; padding:14px 18px; margin:22px 0 0; color:var(--cream); font-size:15.5px; }
-  ol.steps { list-style:none; padding:0; counter-reset: s; margin: 0; }
-  ol.steps li { counter-increment: s; position:relative; padding: 4px 0 14px 54px; }
-  ol.steps li::before { content: counter(s); position:absolute; left:0; top:0; width:38px; height:38px; border-radius:50%; background:var(--orange); color:#fff; font-weight:700; display:grid; place-items:center; }
+  /* sections */
+  section { padding:100px 0; }
+  .band { background:var(--bg2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  h2 { font:800 clamp(32px,4.8vw,54px)/1.04 var(--sans); letter-spacing:-.03em; margin:0 0 16px; max-width:760px; }
+  .sub { color:var(--mut); max-width:600px; margin:0; font-size:18px; }
+  .intro { margin-bottom:54px; }
 
-  details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:10px 0; }
-  summary { cursor:pointer; font-weight:650; color:var(--gold); }
-  details p { color:var(--cream); margin:10px 0 0; opacity:.92; }
+  /* how */
+  .how { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px; align-items:center; }
+  .steps { list-style:none; margin:0; padding:0; counter-reset:s; display:grid; gap:30px; }
+  .steps li { position:relative; padding-left:64px; counter-increment:s; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:42px; height:42px; border-radius:50%; background:var(--orange); color:#fff; font-weight:800; font-size:18px; display:grid; place-items:center; }
+  .steps li:not(:last-child)::after { content:""; position:absolute; left:20px; top:50px; bottom:-24px; width:2px; background:var(--line2); }
+  .steps h3 { margin:2px 0 4px; font-size:22px; letter-spacing:-.01em; }
+  .steps p { margin:0; color:var(--mut); }
 
-  footer { margin-top: 60px; padding: 28px 16px 40px; text-align:center; color:var(--mut); font-size:14px; border-top:3px solid var(--orange); background:#0d0a07; }
-  footer b { color: var(--gold); }
+  .shot { border-radius:12px; overflow:hidden; border:1px solid var(--line2); background:#000; box-shadow:0 26px 70px rgba(0,0,0,.5); }
+  .shot img { width:100%; height:auto; }
+  .shot.zoom { aspect-ratio:1.18/1; background:#1c1c1f url(img/live.jpg) no-repeat; background-size:235% auto; background-position:55% 5%; }
+
+  /* features */
+  .feat { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:60px; align-items:center; }
+  .feat + .feat { margin-top:110px; }
+  .feat.flip { grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
+  .feat.flip .txt { order:2; }
+  .txt h3 { font:800 clamp(27px,3.4vw,38px)/1.08 var(--sans); letter-spacing:-.025em; margin:0 0 14px; }
+  .txt p { margin:0 0 14px; color:var(--mut); }
+  .txt ul { margin:18px 0 0; padding:0; list-style:none; display:grid; gap:10px; }
+  .txt li { padding-left:26px; position:relative; }
+  .txt li::before { content:""; position:absolute; left:2px; top:.62em; width:11px; height:6px; border-left:2.5px solid var(--gold); border-bottom:2.5px solid var(--gold); transform:rotate(-45deg); }
+
+  /* facts: a plain list, not tiles */
+  .facts { display:grid; grid-template-columns:repeat(2,1fr); gap:0 64px; margin:0; }
+  .facts div { padding:22px 0; border-top:1px solid var(--line2); }
+  .facts dt { font:800 22px/1.2 var(--sans); letter-spacing:-.015em; margin:0 0 5px; }
+  .facts dd { margin:0; color:var(--mut); }
+
+  /* download */
+  #download { background:radial-gradient(60% 80% at 50% 100%, rgba(232,101,28,.2), transparent 70%), var(--bg2); border-top:1px solid var(--line); }
+  .dl { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; max-width:880px; }
+  .os { position:relative; background:var(--panel); border:1px solid var(--line2); border-radius:18px; padding:30px; }
+  .os.pick { border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 20px 56px rgba(245,201,63,.12); }
+  .os .yours { position:absolute; top:-13px; left:26px; background:var(--gold); color:#1b1200; font-size:13px; font-weight:800; padding:3px 13px; border-radius:999px; display:none; }
+  .os.pick .yours { display:block; }
+  .os h3 { margin:0 0 6px; font-size:28px; letter-spacing:-.02em; }
+  .os p { margin:0 0 20px; color:var(--mut); min-height:54px; font-size:16px; }
+  .os .btn { width:100%; border-radius:12px; }
+  .os .btn + .btn { margin-top:10px; }
+  .need { max-width:880px; margin-top:26px; padding:16px 20px; border-left:4px solid var(--orange); background:rgba(0,0,0,.28); border-radius:0 12px 12px 0; font-size:16px; }
+
+  /* help */
+  .help { max-width:800px; }
+  details { border-top:1px solid var(--line2); padding:2px 0; }
+  details:last-child { border-bottom:1px solid var(--line2); }
+  summary { cursor:pointer; font-weight:600; font-size:18px; padding:18px 0; list-style:none; display:flex; justify-content:space-between; gap:14px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--gold); font-size:26px; line-height:1; }
+  details[open] summary::after { content:"\2212"; }
+  details .a { padding:0 0 18px; color:var(--mut); }
+  details .a p { margin:0 0 10px; } details .a ol { margin:8px 0 0; padding-left:22px; } details .a li { margin-bottom:4px; }
+  details .a b { color:var(--cream); }
+
+  .closing { padding:110px 0; text-align:left; border-top:1px solid var(--line); background:radial-gradient(50% 120% at 85% 50%, rgba(232,101,28,.22), transparent 70%); }
+  .closing h2 { font-size:clamp(36px,6vw,72px); max-width:820px; margin-bottom:28px; }
+  footer { border-top:3px solid var(--orange); background:#090705; padding:34px 0 42px; color:var(--dim); font-size:14.5px; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; }
+  footer img { width:40px; }
+  footer b { color:var(--cream); }
+  footer span { margin-left:auto; }
+
+  @media (max-width:900px) {
+    section { padding:68px 0; }
+    .links { display:none; }
+    .how, .feat, .feat.flip { grid-template-columns:1fr; gap:30px; }
+    .feat.flip .txt { order:0; }
+    .feat + .feat { margin-top:72px; }
+    .facts, .dl { grid-template-columns:1fr; }
+    .hero { padding-top:46px; }
+    footer span { margin-left:0; }
+  }
+  @media (max-width:560px) {
+    .found { display:none; }
+    .listen { padding:.9cqw 1.6cqw; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } }
 </style>
 </head>
 <body>
-<header class="hero">
-  <img class="logo" src="logo.png" alt="The Covenant Nation logo">
-  <p class="eyebrow">The Covenant Nation</p>
-  <h1>Verse Display</h1>
-  <p class="lead">Say a Bible verse and it appears on the church screen. Works with OBS, EasyWorship and any display software.</p>
-  <a class="jump" href="#download">Download now</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt=""><span><b>Verse Display</b><small>The Covenant Nation</small></span></a>
+    <nav class="links" aria-label="Page sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#download">Download</a><a href="#help">Help</a></nav>
+    <a class="btn sm go" href="#download">Download</a>
+  </div>
 </header>
 
-<main class="wrap">
-  <h2 class="sec" id="download">Download</h2>
-  <div class="dl">
-    <div class="card" id="cardWin">
-      <h3>Windows</h3>
-      <div class="s">Windows 10 or 11. One file, nothing to install.</div>
-      <a class="btn" id="dlWin" href="#">Download for Windows</a>
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <h1>The preacher says the verse. <span>The screen already has it.</span></h1>
+    <p class="lead">Verse Display listens to the message and puts the Scripture on the church screen as it is spoken, whether the preacher gives the reference or only quotes the words.</p>
+    <div class="actions">
+      <a class="btn" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="heroDl">Download</span></a>
+      <a class="btn line" href="#how">See how it works</a>
     </div>
-    <div class="card" id="cardMac">
-      <h3>Mac</h3>
-      <div class="s">macOS 12 or newer. Choose the one that matches your Mac (help below).</div>
-      <a class="btn" id="dlMacArm" href="#">Mac with Apple chip (M1 - M4)</a>
-      <a class="btn alt" id="dlMacIntel" href="#">Mac with Intel chip</a>
+    <p class="note">Free for Windows and Mac. Works with OBS, EasyWorship and any display.</p>
+
+    <div class="stagewrap">
+      <div class="stage" role="img" aria-label="Animated example: the preacher's words appear at the bottom, the verse is found, and it appears on the screen">
+        <div class="wall" id="wall"><p id="wallText"></p><cite id="wallRef"></cite></div>
+        <span class="tag-live" id="tagLive">LIVE</span>
+        <div class="listen">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="heard" id="heard"></span>
+          <span class="found" id="found"></span>
+        </div>
+      </div>
+      <p class="stagecap">An example of what happens during a message. The real program does this on your own screen.</p>
     </div>
   </div>
-  <div class="note">You need <b>Google Chrome</b> or <b>Microsoft Edge</b> and an internet connection. Verse Display uses their free built-in listening, and it fetches the Bible text online.</div>
+</div>
 
-  <h2 class="sec">How to start</h2>
-  <ol class="steps">
-    <li>Download the file for your computer and open it.</li>
-    <li>A Verse Display window appears. Click <b>Start listening</b> and allow the microphone.</li>
-    <li>Say a verse such as "John chapter 3 verse 16", or quote it. The verse is found and you press <b>Enter</b> to show it.</li>
-    <li>For the church screen click <b>Open screen window</b> and drag it onto the display, or add the screen address as a Browser source in OBS.</li>
-  </ol>
+<section id="how" class="band">
+  <div class="wrap how">
+    <div>
+      <h2>Open it. That's the whole setup.</h2>
+      <p class="sub" style="margin-bottom:34px">Nothing to configure during the service.</p>
+      <ol class="steps">
+        <li><h3>It starts listening</h3><p>A small green wave at the top left shows the microphone is alive. Click it to pause.</p></li>
+        <li><h3>The verse is found</h3><p>"Turn to John 3:16", or just the words of the verse. It lands in the Detected list with a confidence score.</p></li>
+        <li><h3>One key puts it on screen</h3><p>Press Enter, or choose Show at once. The text is sized to fit the wall.</p></li>
+      </ol>
+    </div>
+    <div class="shot"><img src="img/live.jpg" alt="The Verse Display control panel: live transcript, detected verses and the main screen preview" width="2049" height="1152"></div>
+  </div>
+</section>
 
-  <h2 class="sec">If your computer shows a warning</h2>
-  <details open>
-    <summary>Windows: "Windows protected your PC"</summary>
-    <p>This appears for any new program that is not yet widely downloaded. Click <b>More info</b>, then <b>Run anyway</b>. If nothing opens, right-click the file, choose <b>Properties</b>, tick <b>Unblock</b> at the bottom, then Apply.</p>
-  </details>
-  <details>
-    <summary>Mac: "Verse Display Not Opened"</summary>
-    <p>Apple shows this for any app that has not been through its paid approval. The app is safe, and you only do this once. Unzip the download and drag <b>Verse Display</b> into Applications, then:</p>
-    <ol>
-      <li>Double-click it. When the warning appears, click <b>Done</b> (do not click Move to Trash).</li>
-      <li>Open the Apple menu, then <b>System Settings</b>, then <b>Privacy &amp; Security</b>.</li>
-      <li>Scroll to the <b>Security</b> section and click <b>Open Anyway</b> next to Verse Display.</li>
-      <li>Enter your Mac password, then click <b>Open Anyway</b> once more.</li>
-    </ol>
-  </details>
-  <details>
-    <summary>Which Mac do I have?</summary>
-    <p>Click the Apple menu (top left), then <b>About This Mac</b>. If it says <b>Chip: Apple M1</b> (or M2, M3, M4) choose the Apple chip download. If it says <b>Processor: Intel</b>, choose the Intel download.</p>
-  </details>
+<section id="features">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Built for the media desk.</h2>
+      <p class="sub">Everything the operator needs is on one screen, and nothing gets in the way.</p>
+    </div>
 
-  <h2 class="sec">About the Bible translations</h2>
-  <p>Many free translations are included, and the church's licensed Bibles (NIV, NKJV, NLT) are already set up inside the program, so there is nothing to enter. They are for this church's own services only, so please do not share this page or the download with other organisations.</p>
+    <div class="feat">
+      <div class="txt">
+        <h3>References and quotations, both</h3>
+        <p>"Psalm 23 verse 1" is picked up directly, and so is "verse 5" afterwards. When the preacher quotes the words without the reference, the program finds the likely verse for you to confirm.</p>
+        <ul><li>Each detected verse shows a thumbnail of how it will look</li><li>A confidence score on every one</li><li>Keys 1 to 9 to pick, Enter to show the top one</li></ul>
+      </div>
+      <div class="shot zoom" role="img" aria-label="Detected verses with thumbnails and confidence bars"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="shot"><img src="img/wall.jpg" alt="Psalm 23 shown full screen in large type" loading="lazy" width="1920" height="1080"></div>
+      <div class="txt">
+        <h3>Large type that fills the wall</h3>
+        <p>Text is sized automatically, so a long passage is still readable from the back of the auditorium. The Bible name and copyright line are added for you.</p>
+        <ul><li>Your fonts and colours, including Tahoma</li><li>One colour for the verse, another for the reference</li><li>Full screen, or a lower third for the livestream</li></ul>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <h3>Urgent messages on every screen</h3>
+        <p>Send a reminder to silence phones, or a child alert, to every screen at once. It drops in under a caution-tape banner nobody will miss, and clears with one click.</p>
+      </div>
+      <div class="shot"><img src="img/alert.jpg" alt="A red alert banner across the main screen" loading="lazy" width="2049" height="1152"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="shot"><img src="img/slides.jpg" alt="The Slides page with announcements split into slides" loading="lazy" width="2049" height="1152"></div>
+      <div class="txt">
+        <h3>Announcements, outlines and songs</h3>
+        <p>Paste a whole list and it splits into slides at every blank line. Show one with a click, and move through them with the arrow keys.</p>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="txt">
+        <h3>Several screens, each with its own look</h3>
+        <p>Add an output for the main wall, the livestream or an overflow room. Each has its own address for OBS or a browser window, and its own layout, font and colours.</p>
+      </div>
+      <div class="shot"><img src="img/outputs.jpg" alt="The Outputs page with settings for each screen" loading="lazy" width="2049" height="1152"></div>
+    </div>
+
+    <div class="feat flip">
+      <div class="shot"><img src="img/audio.jpg" alt="The Audio page for choosing the input" loading="lazy" width="2049" height="1152"></div>
+      <div class="txt">
+        <h3>Listens to the sound desk</h3>
+        <p>Choose the kind of input and the exact device, whether it is a sound card, a USB mixer or the laptop microphone. The live wave shows that sound is reaching the program.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Already set up for the church.</h2>
+    <dl class="facts" style="margin-top:40px">
+      <div><dt>NIV, NKJV and NLT are built in</dt><dd>The church's licensed Bibles are inside the program. Campuses have nothing to enter.</dd></div>
+      <div><dt>Many free translations too</dt><dd>KJV, BSB, WEB and dozens more, including other languages.</dd></div>
+      <div><dt>Type it if the room is loud</dt><dd>Typing "John 3:16", or just "5" for the next verse, works at any time.</dd></div>
+      <div><dt>Closes cleanly</dt><dd>Close its window and it shuts itself down. Nothing is left running.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download Verse Display.</h2>
+    <p class="sub" style="margin-bottom:44px">One file. Open it and it runs.</p>
+    <div class="dl">
+      <div class="os" id="cardWin">
+        <span class="yours">Your computer</span>
+        <h3>Windows</h3>
+        <p>Windows 10 or 11. A single file, nothing to install.</p>
+        <a class="btn" id="dlWin" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download for Windows</a>
+      </div>
+      <div class="os" id="cardMac">
+        <span class="yours">Your computer</span>
+        <h3>Mac</h3>
+        <p>macOS 12 or newer. Choose the one that matches your Mac.</p>
+        <a class="btn" id="dlMacArm" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Apple chip (M1 to M4)</a>
+        <a class="btn line" id="dlMacIntel" href="#">Intel chip</a>
+      </div>
+    </div>
+    <p class="need">You need <b>Google Chrome</b> or <b>Microsoft Edge</b> and an internet connection. Verse Display uses their free built-in listening and fetches the Bible text online.</p>
+  </div>
+</section>
+
+<section id="help" class="band">
+  <div class="wrap">
+    <h2>If your computer shows a warning</h2>
+    <p class="sub" style="margin-bottom:38px">New programs often do. This one is safe, and you only do this once.</p>
+    <div class="help">
+      <details open>
+        <summary>Windows says "Windows protected your PC"</summary>
+        <div class="a"><p>Click <b>More info</b>, then <b>Run anyway</b>.</p><p>If nothing opens, right-click the file, choose <b>Properties</b>, tick <b>Unblock</b> at the bottom, then click Apply.</p></div>
+      </details>
+      <details>
+        <summary>Mac says "Verse Display Not Opened"</summary>
+        <div class="a"><p>Apple shows this for any app that has not been through its paid approval. Unzip the download and drag <b>Verse Display</b> into Applications, then:</p>
+          <ol><li>Double-click it. When the warning appears, click <b>Done</b> (not Move to Trash).</li><li>Open the Apple menu, then <b>System Settings</b>, then <b>Privacy &amp; Security</b>.</li><li>Scroll to <b>Security</b> and click <b>Open Anyway</b> next to Verse Display.</li><li>Enter your Mac password, then click <b>Open Anyway</b> once more.</li></ol></div>
+      </details>
+      <details>
+        <summary>Which Mac do I have?</summary>
+        <div class="a"><p>Click the Apple menu (top left), then <b>About This Mac</b>. If it says <b>Chip: Apple M1</b> (or M2, M3, M4), choose the Apple chip download. If it says <b>Processor: Intel</b>, choose the Intel download.</p></div>
+      </details>
+      <details>
+        <summary>The browser asks to use the microphone</summary>
+        <div class="a"><p>Click <b>Allow</b>. It asks once, and after that Verse Display starts listening by itself each time it opens.</p></div>
+      </details>
+      <details>
+        <summary>About the Bible translations</summary>
+        <div class="a"><p>Many free translations are included, and the church's licensed Bibles (NIV, NKJV, NLT) are already set up inside the program. They are for this church's own services only, so please do not share this page or the download with other organisations.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="closing">
+  <div class="wrap">
+    <h2>Let the Word take the screen.</h2>
+    <a class="btn" href="#download">Download Verse Display</a>
+  </div>
+</div>
 </main>
 
-<footer><b>The Covenant Nation</b> &middot; Verse Display</footer>
+<footer><div class="wrap"><img src="logo.png" alt=""><b>The Covenant Nation</b><span>Verse Display, for the church's own services.</span></div></footer>
 
 <script>
   // The downloads are attached to the latest release of this site's GitHub repository.
@@ -131,8 +365,39 @@
     set('dlMacArm', 'VerseDisplay-Mac-AppleSilicon.zip');
     set('dlMacIntel', 'VerseDisplay-Mac-Intel.zip');
     var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    if (/mac/i.test(p)) document.getElementById('cardMac').classList.add('pick');
-    else if (/win/i.test(p)) document.getElementById('cardWin').classList.add('pick');
+    var hero = document.getElementById('heroDl');
+    if (/mac/i.test(p)) { document.getElementById('cardMac').classList.add('pick'); hero.textContent = 'Download for Mac'; }
+    else if (/win/i.test(p)) { document.getElementById('cardWin').classList.add('pick'); hero.textContent = 'Download for Windows'; }
+  })();
+
+  // The example screen at the top: words are heard, the verse is found, the verse appears.
+  (function () {
+    var scenes = [
+      { said: 'Turn with me to John chapter 3, verse 16.', found: 'John 3:16  98%', text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.', ref: 'John 3:16 · KJV' },
+      { said: 'The Lord is my shepherd, I shall not want.', found: 'Psalm 23:1  95%', text: 'The LORD is my shepherd; I shall not want.', ref: 'Psalms 23:1 · KJV' },
+      { said: 'And we know that all things work together for good…', found: 'Romans 8:28  97%', text: 'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.', ref: 'Romans 8:28 · KJV' }
+    ];
+    var $ = function (id) { return document.getElementById(id); };
+    var heard = $('heard'), found = $('found'), wall = $('wall'), tag = $('tagLive');
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(s) { $('wallText').textContent = s.text; $('wallRef').textContent = s.ref; wall.classList.add('on'); tag.classList.add('on'); }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    async function play() {
+      var i = 0;
+      for (;;) {
+        var s = scenes[i % scenes.length]; i++;
+        found.classList.remove('on'); wall.classList.remove('on'); tag.classList.remove('on'); heard.textContent = '';
+        await wait(500);
+        for (var c = 1; c <= s.said.length; c++) { heard.textContent = s.said.slice(0, c); await wait(34); }
+        await wait(350);
+        found.textContent = s.found; found.classList.add('on');
+        await wait(800);
+        show(s);
+        await wait(5200);
+      }
+    }
+    if (still) { heard.textContent = scenes[0].said; found.textContent = scenes[0].found; found.classList.add('on'); show(scenes[0]); }
+    else { play(); }
   })();
 </script>
 </body>
