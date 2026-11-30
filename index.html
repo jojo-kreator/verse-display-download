@@ -94,6 +94,7 @@
 
   .shot { border-radius:12px; overflow:hidden; border:1px solid var(--line2); background:#000; box-shadow:0 26px 70px rgba(0,0,0,.5); }
   .shot img { width:100%; height:auto; }
+  .shot.zoom2 { aspect-ratio:16/10; background-size:165% auto; background-position:32% 16%; }
   .shot.zoom { aspect-ratio:1.18/1; background:#1c1c1f url(img/live.jpg) no-repeat; background-size:235% auto; background-position:55% 5%; }
 
   /* features */
@@ -224,7 +225,7 @@
     <div class="feat">
       <div class="txt">
         <h3>References and quotations, both</h3>
-        <p>"Psalm 23 verse 1" is picked up directly, and so is "verse 5" afterwards. When the preacher quotes the words without the reference, the program finds the likely verse for you to confirm.</p>
+        <p>"Psalm 23 verse 1" is picked up directly, and so is "verse 5" afterwards. "John 1 1" is read as John 1:1, and an unclear "John 11" offers both readings. When the preacher quotes the words without the reference, the program finds the likely verse for you to confirm.</p>
         <ul><li>Each detected verse shows a thumbnail of how it will look</li><li>A confidence score on every one</li><li>Keys 1 to 9 to pick, Enter to show the top one</li></ul>
       </div>
       <div class="shot zoom" role="img" aria-label="Detected verses with thumbnails and confidence bars"></div>
@@ -241,17 +242,17 @@
 
     <div class="feat">
       <div class="txt">
-        <h3>Urgent messages on every screen</h3>
-        <p>Send a reminder to silence phones, or a child alert, to every screen at once. It drops in under a caution-tape banner nobody will miss, and clears with one click.</p>
+        <h3>Describe it and it finds the place</h3>
+        <p>When the preacher says "the story of Daniel in the lions' den" or "where Jesus walked on the water" without giving a reference, the matching passage appears in the Detected list, ready to show with one key.</p>
       </div>
-      <div class="shot"><img src="img/alert.jpg" alt="A red alert banner across the main screen" loading="lazy" width="2049" height="1152"></div>
+      <div class="shot zoom zoom2" role="img" aria-label="Daniel 6:16-23 offered after the preacher described the story"></div>
     </div>
 
     <div class="feat flip">
-      <div class="shot"><img src="img/slides.jpg" alt="The Slides page with announcements split into slides" loading="lazy" width="2049" height="1152"></div>
+      <div class="shot"><img src="img/songs.jpg" alt="The Songs page with lyrics split into parts" loading="lazy" width="2049" height="1152"></div>
       <div class="txt">
-        <h3>Announcements, outlines and songs</h3>
-        <p>Paste a whole list and it splits into slides at every blank line. Show one with a click, and move through them with the arrow keys.</p>
+        <h3>Song lyrics, part by part</h3>
+        <p>Keep your church songs in the program. Paste the lyrics with a blank line between the verses and the chorus, and each part becomes its own screen. Click one to show it, then use the arrow keys to move through the song.</p>
       </div>
     </div>
 
